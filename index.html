@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Happy Birthday 🎂</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Pinyon+Script&display=swap">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    padding: 24px 10px;
+    background: #efe7df;
+    font-family: "Cormorant Garamond", Georgia, serif;
+    color: #3b2a2c;
+    text-align: center;
+    overflow-x: hidden;
+  }
+  main { max-width: 420px; width: 100%; }
+  [hidden] { display: none !important; }
+  h1 { font: 400 clamp(2.8rem, 13vw, 3.8rem)/1.15 "Pinyon Script", cursive; }
+  body.opened h1 { display: none; }
+  h2 { font-size: 1.5rem; line-height: 1.5; }
+  p { margin-top: 12px; font-size: 1.25rem; line-height: 1.5; }
+  section { animation: pop .5s ease; }
+  .cake { font-size: 7rem; margin: 24px 0 8px; }
+  button {
+    margin-top: 16px;
+    padding: 14px 32px;
+    border: 0;
+    border-radius: 999px;
+    background: #7a2236;
+    color: #fbf7f0;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    touch-action: none;
+  }
+  button:hover { background: #93354b; }
+  .choices { display: flex; justify-content: center; gap: 12px; }
+  #no { background: #868e96; white-space: nowrap; transition: left .15s, top .15s; }
+  #no.running { position: fixed; margin: 0; z-index: 1; }
+  #env {
+    position: relative;
+    width: 330px;
+    height: 220px;
+    margin: 48px auto 0;
+    perspective: 900px;
+    transition: margin-top .9s ease .5s;
+  }
+  #env > * { position: absolute; }
+  .back { inset: 0; border-radius: 6px; background: #a9666f; box-shadow: 0 24px 40px #48232847; }
+  .flap {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 128px;
+    z-index: 4;
+    transform-origin: top;
+    filter: drop-shadow(0 3px 3px #48232840);
+    transition: transform .6s ease, z-index 0s .3s;
+  }
+  .flap i, .pocket i { display: block; height: 100%; }
+  .flap i { background: #c58890; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+  .paper {
+    left: 14px;
+    width: 302px;
+    top: 12px;
+    height: 196px;
+    z-index: 2;
+    overflow: hidden;
+    border-radius: 3px;
+    background: #fbf7f0;
+    box-shadow: 0 8px 24px #48232838;
+    transition: top .9s ease .7s, height .9s ease .7s;
+  }
+  .paper::before { content: ""; position: absolute; inset: 10px; border: 1px solid #c9a46a; }
+  .text { position: relative; padding: 36px 28px 0; opacity: 0; transition: opacity .6s ease 1.3s; }
+  .text h2 { font: 400 2.6rem/1.15 "Pinyon Script", cursive; color: #7a2236; white-space: pre-line; }
+  .rule { width: 40px; height: 1px; margin: 16px auto; background: #c9a46a; }
+  #message { white-space: pre-line; margin: 0; font-size: 1.2rem; line-height: 1.45; }
+  .grain { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .22; mix-blend-mode: multiply; pointer-events: none; }
+  .pocket { inset: 0; z-index: 3; filter: drop-shadow(0 -2px 3px #48232833); pointer-events: none; }
+  .pocket i { border-radius: 0 0 6px 6px; background: #d49ca2; clip-path: polygon(0 0, 50% 58%, 100% 0, 100% 100%, 0 100%); }
+  #to { left: 0; right: 0; bottom: 18px; z-index: 4; font: 2rem "Pinyon Script", cursive; color: #3b1c22; }
+  #seal {
+    left: 133px;
+    top: 96px;
+    z-index: 5;
+    width: 64px;
+    height: 64px;
+    margin: 0;
+    padding: 0;
+    border: 3px solid #93354b;
+    box-shadow: 0 4px 10px #48232866;
+    transition: opacity .25s;
+  }
+  #env.open { margin-top: 400px; }
+  #env.open .flap { z-index: 1; transform: rotateX(180deg); }
+  #env.open .paper { top: -400px; height: 470px; }
+  #env.open .text { opacity: 1; }
+  #env.open #seal { opacity: 0; pointer-events: none; }
+  #hint { font-style: italic; }
+  body.opened #hint { visibility: hidden; }
+  @media (max-width: 349px) { #step-envelope { zoom: .88; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  .heart {
+    position: fixed;
+    top: -40px;
+    pointer-events: none;
+    z-index: -1;
+    animation: fall linear forwards;
+  }
+  @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+  @keyframes pop { from { opacity: 0; transform: scale(.9); } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Happy 18th Birthday<br><span id="name"></span> 💕</h1>
+
+  <section id="step-cake">
+    <div class="cake">🎂</div>
+    <p>Close your eyes, make a wish, then blow out the candles</p>
+    <button id="blow">Blow the candles 🕯️</button>
+  </section>
+
+  <section id="step-quiz" hidden>
+    <div class="cake">🥺</div>
+    <h2>Before you read my letter,<br>do you still love me?</h2>
+    <div class="choices">
+      <button id="yes">I love you ❤️</button>
+      <button id="no">Nope</button>
+    </div>
+    <p id="tease" aria-live="polite"></p>
+  </section>
+
+  <section id="step-envelope" hidden>
+    <div id="env">
+      <div class="back"></div>
+      <div class="flap"><i></i></div>
+      <div class="paper">
+        <div class="text">
+          <h2 id="title"></h2>
+          <div class="rule"></div>
+          <p id="message"></p>
+        </div>
+        <svg class="grain" aria-hidden="true">
+          <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+          <rect width="100%" height="100%" filter="url(#grain)"/>
+        </svg>
+      </div>
+      <div class="pocket"><i></i></div>
+      <div id="to"></div>
+      <button id="seal" aria-label="Open the letter">
+        <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="#f3d9c4"><path d="M12 21s-8-5.200-8-11a4.600 4.600 0 0 1 8-3 4.600 4.600 0 0 1 8 3c0 5.800-8 11-8 11z"/></svg>
+      </button>
+    </div>
+    <p id="hint">Tap the seal to open</p>
+  </section>
+</main>
+
+<script>
+  // ✏️ แก้ตรงนี้ (ตอนนี้เป็นข้อความตัวอย่าง)
+  const NAME = "my sweet";
+  const MESSAGE = `And Happy New Year!
+May all your wishes come true.
+Wishing you lots of happiness, good health, and endless wealth.
+May your 18th year bring you nothing but happiness, success, and beautiful moments.`;
+  const TEASES = [
+    "Oops, that button is slippery 😝",
+    "Too slow!",
+    "Think again, please",
+    "I'm going to sulk 😤",
+    "Just press the pink one, please 🙏",
+  ];
+
+  const $ = (id) => document.getElementById(id);
+  const show = (step) => {
+    ["step-cake", "step-quiz", "step-envelope"].forEach((id) => ($(id).hidden = id !== step));
+  };
+  $("name").textContent = NAME;
+  $("title").textContent = `Happy 18th Birthday,\n${NAME}`;
+  $("to").textContent = "hbd";
+
+  $("blow").onclick = () => show("step-quiz");
+
+  // ปุ่ม "ไม่รัก" หนีทั้งตอนเมาส์เข้าใกล้และตอนนิ้วแตะ
+  let tries = 0;
+  function runAway(event) {
+    event.preventDefault();
+    const no = $("no");
+    // ย้ายไปอยู่ใต้ body เพราะ animation บน section ทำให้ position: fixed เพี้ยน
+    if (!no.classList.contains("running")) document.body.append(no);
+    no.classList.add("running");
+    // สุ่มครึ่งบนหรือครึ่งล่าง จะได้ไม่ทับปุ่ม "รัก"
+    const yes = $("yes").getBoundingClientRect();
+    const maxX = innerWidth - no.offsetWidth - 16;
+    const above = Math.max(0, yes.top - no.offsetHeight - 24);
+    const below = Math.max(0, innerHeight - yes.bottom - no.offsetHeight - 24);
+    const r = Math.random() * (above + below);
+    no.style.left = 8 + Math.random() * maxX + "px";
+    no.style.top = (r < above ? 8 + r : yes.bottom + 16 + r - above) + "px";
+    $("tease").textContent = TEASES[tries++ % TEASES.length];
+  }
+  $("no").onpointerenter = runAway;
+  $("no").onpointerdown = runAway;
+  $("no").onclick = runAway; // กันกดด้วยคีย์บอร์ด
+
+  $("yes").onclick = () => {
+    $("no").remove();
+    show("step-envelope");
+  };
+
+  $("seal").onclick = () => {
+    $("env").classList.add("open");
+    document.body.classList.add("opened");
+    $("seal").disabled = true; // กันกดซ้ำ
+    // รอให้ซองเปิดและกระดาษเลื่อนขึ้นจบก่อน แล้วค่อยพิมพ์
+    setTimeout(() => {
+      setInterval(dropHeart, 300);
+      typeLetter();
+    }, 1800);
+  };
+
+  function typeLetter() {
+    // Segmenter ตัดทีละตัวอักษรจริง สระและอีโมจิภาษาไทยจะไม่แหว่ง
+    const chars = [...new Intl.Segmenter("en").segment(MESSAGE)].map((s) => s.segment);
+    let i = 0;
+    const timer = setInterval(() => {
+      $("message").textContent += chars[i++];
+      if (i === chars.length) clearInterval(timer);
+    }, 55);
+  }
+
+  function dropHeart() {
+    const h = document.createElement("span");
+    h.className = "heart";
+    h.textContent = ["❤️", "💖", "🎉", "🌸"][Math.floor(Math.random() * 4)];
+    h.style.left = Math.random() * 95 + "vw";
+    h.style.fontSize = 16 + Math.random() * 20 + "px";
+    h.style.animationDuration = 3 + Math.random() * 3 + "s";
+    h.onanimationend = () => h.remove();
+    document.body.append(h);
+  }
+</script>
+</body>
+</html>
