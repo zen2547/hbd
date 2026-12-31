@@ -50,7 +50,6 @@
     height: 220px;
     margin: 48px auto 0;
     perspective: 900px;
-    transition: margin-top .9s ease .5s;
   }
   #env > * { position: absolute; }
   .back { inset: 0; border-radius: 6px; background: #a9666f; box-shadow: 0 24px 40px #48232847; }
@@ -61,7 +60,7 @@
     height: 128px;
     z-index: 4;
     transform-origin: top;
-    filter: drop-shadow(0 3px 3px #48232840);
+    will-change: transform;
     transition: transform .6s ease, z-index 0s .3s;
   }
   .flap i, .pocket i { display: block; height: 100%; }
@@ -69,22 +68,24 @@
   .paper {
     left: 14px;
     width: 302px;
-    top: 12px;
-    height: 196px;
+    top: -400px;
+    height: 470px;
+    transform-origin: top;
+    transform: translateY(412px) scaleY(.417);
+    will-change: transform;
     z-index: 2;
     overflow: hidden;
     border-radius: 3px;
     background: #fbf7f0;
     box-shadow: 0 8px 24px #48232838;
-    transition: top .9s ease .7s, height .9s ease .7s;
+    transition: transform .9s ease .7s;
   }
   .paper::before { content: ""; position: absolute; inset: 10px; border: 1px solid #c9a46a; }
-  .text { position: relative; padding: 36px 28px 0; opacity: 0; transition: opacity .6s ease 1.3s; }
+  .text { position: relative; padding: 36px 28px 0; opacity: 0; transition: opacity .6s ease 1.6s; }
   .text h2 { font: 400 2.6rem/1.15 "Pinyon Script", cursive; color: #7a2236; white-space: pre-line; }
   .rule { width: 40px; height: 1px; margin: 16px auto; background: #c9a46a; }
   #message { white-space: pre-line; margin: 0; font-size: 1.2rem; line-height: 1.45; }
-  .grain { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .22; mix-blend-mode: multiply; pointer-events: none; }
-  .pocket { inset: 0; z-index: 3; filter: drop-shadow(0 -2px 3px #48232833); pointer-events: none; }
+  .pocket { inset: 0; z-index: 3; pointer-events: none; }
   .pocket i { border-radius: 0 0 6px 6px; background: #d49ca2; clip-path: polygon(0 0, 50% 58%, 100% 0, 100% 100%, 0 100%); }
   #to { left: 0; right: 0; bottom: 18px; z-index: 4; font: 2rem "Pinyon Script", cursive; color: #3b1c22; }
   #seal {
@@ -101,7 +102,7 @@
   }
   #env.open { margin-top: 400px; }
   #env.open .flap { z-index: 1; transform: rotateX(180deg); }
-  #env.open .paper { top: -400px; height: 470px; }
+  #env.open .paper { transform: none; }
   #env.open .text { opacity: 1; }
   #env.open #seal { opacity: 0; pointer-events: none; }
   #hint { font-style: italic; }
@@ -149,10 +150,6 @@
           <div class="rule"></div>
           <p id="message"></p>
         </div>
-        <svg class="grain" aria-hidden="true">
-          <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
-          <rect width="100%" height="100%" filter="url(#grain)"/>
-        </svg>
       </div>
       <div class="pocket"><i></i></div>
       <div id="to"></div>
@@ -184,6 +181,18 @@ May your 18th year bring you nothing but happiness, success, and beautiful momen
     ["step-cake", "step-quiz", "step-envelope"].forEach((id) => ($(id).hidden = id !== step));
   };
   $("name").textContent = NAME;
+
+  // เนื้อกระดาษ: วาด noise ครั้งเดียวแล้วปูซ้ำ เบากว่า SVG filter มาก
+  const tile = document.createElement("canvas");
+  tile.width = tile.height = 120;
+  const ink = tile.getContext("2d");
+  for (let x = 0; x < 120; x++) {
+    for (let y = 0; y < 120; y++) {
+      ink.fillStyle = `rgba(120, 90, 70, ${Math.random() * 0.07})`;
+      ink.fillRect(x, y, 1, 1);
+    }
+  }
+  document.querySelector(".paper").style.backgroundImage = `url(${tile.toDataURL()})`;
   $("title").textContent = `Happy 18th Birthday,\n${NAME}`;
   $("to").textContent = "hbd";
 
@@ -217,8 +226,18 @@ May your 18th year bring you nothing but happiness, success, and beautiful momen
   };
 
   $("seal").onclick = () => {
-    $("env").classList.add("open");
+    const env = $("env");
+    const before = env.getBoundingClientRect().top;
+    env.classList.add("open");
     document.body.classList.add("opened");
+    // ย้ายตำแหน่งทีเดียว แล้วเลื่อนด้วย transform ซึ่ง GPU ทำเอง มือถือจะได้ไม่กระตุก
+    const shift = before - env.getBoundingClientRect().top;
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      env.animate(
+        [{ transform: `translateY(${shift}px)` }, { transform: "none" }],
+        { duration: 900, delay: 500, easing: "ease", fill: "backwards" }
+      );
+    }
     $("seal").disabled = true; // กันกดซ้ำ
     // รอให้ซองเปิดและกระดาษเลื่อนขึ้นจบก่อน แล้วค่อยพิมพ์
     setTimeout(() => {
